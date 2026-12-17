@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>阪神甲子園球場與日本高校野球全紀錄（1915～2026）</title>
+    <style>
+        /* =========================================================
+           1. 全域基礎設定與甲子園經典配色變數（純原生 CSS，方便閱讀修改）
+           ========================================================= */
+        :root {
+            --turf-green: #1B4D3E;      /* 外野草皮深綠 */
+            --turf-light: #266955;      /* 草皮淺綠（Hover用） */
+            --soil-dark: #2C221E;       /* 內野黑土深褐 */
+            --gold-accent: #D4AF37;     /* 優勝旗金 */
+            --bg-jersey: #F7F7F5;       /* 純白球衣底色 */
+            --card-white: #FFFFFF;      /* 區塊純白背景 */
+            --text-main: #222222;       /* 主要內文深灰 */
+            --text-muted: #555555;      /* 次要說明文字 */
+            --border-color: #DCDCDC;    /* 表格與卡片邊框 */
+            --spring-pink: #C84B68;     /* 春甲紫紺/櫻花標記色 */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+            background-color: var(--bg-jersey);
+            color: var(--text-main);
+            line-height: 1.75;
+            font-size: 16px;
+        }
+
+        /* =========================================================
+           2. 頂部導覽列 (Header & Navigation)
+           ========================================================= */
+        header {
+            background-color: var(--soil-dark);
+            color: #FFFFFF;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 3px solid var(--gold-accent);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-container {
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 0.9rem 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .site-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #FFFFFF;
+            text-decoration: none;
+            letter-spacing: 1px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .site-title span {
+            color: var(--gold-accent);
+        }
+
+        /* 甲子園風格徽章 LOGO 樣式 */
+        .koshien-logo-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #266955, #1B4D3E 70%);
+            border: 2px solid var(--gold-accent);
+            box-shadow: 0 0 0 2px rgba(44, 34, 30, 0.9), 0 2px 6px rgba(0, 0, 0, 0.35);
+            flex-shrink: 0;
+        }
+
+        .brand-text-group {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+
+        .brand-sub {
+            font-size: 0.72rem;
+            letter-spacing: 1.5px;
+            color: var(--gold-accent);
+            font-weight: normal;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+        }
+
+        nav a {
+            color: #EEEEEE;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            padding: 0.3rem 0.5rem;
+            border-radius: 4px;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        nav a:hover {
+            background-color: var(--turf-green);
+            color: var(--gold-accent);
+        }
+
+        /* =========================================================
+           3. 頁首橫幅 (Hero Banner - 簡潔穩重風格 + 甲子園球場背景照片)
+           ========================================================= */
+        .hero {
+            position: relative;
+            background: linear-gradient(135deg, rgba(27, 77, 62, 0.88) 0%, rgba(44, 34, 30, 0.92) 100%);
+            color: #FFFFFF;
+            text-align: center;
+            padding: 4.5rem 1.5rem;
+            border-bottom: 4px solid var(--gold-accent);
+            overflow: hidden;
+        }
+
+        .hero-bg-photo {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            opacity: 0.32;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(27, 77, 62, 0.78) 0%, rgba(44, 34, 30, 0.88) 100%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background-color: rgba(212, 175, 55, 0.2);
+            border: 1px solid var(--gold-accent);
+            color: var(--gold-accent);
+            padding: 0.25rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            letter-spacing: 1px;
+        }
+
+        .hero h1 {
+            font-size: 2.2rem;
+            margin-bottom: 1rem;
+            letter-spacing: 2px;
+        }
+
+        .hero p {
+            max-width: 760px;
+            margin: 0 auto 1.8rem auto;
+            color: #E2E2E2;
+            font-size: 1.05rem;
+        }
+
+        .hero-links {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .btn-primary {
+            background-color: var(--gold-accent);
+            color: var(--soil-dark);
+            padding: 0.65rem 1.5rem;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary:hover {
+            background-color: #E5C158;
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: #FFFFFF;
+            border: 1px solid #FFFFFF;
+            padding: 0.65rem 1.5rem;
+            text-decoration: none;
+            font-weight: 500;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+
+        /* =========================================================
+           4. 通用區塊容器與標題樣式
+           ========================================================= */
+        main {
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 2.5rem 1.5rem;
+        }
+
+        section {
+            background-color: var(--card-white);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+            scroll-margin-top: 5rem;
+        }
+
+        .section-header {
+            border-bottom: 2px solid var(--turf-green);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.65rem;
+            color: var(--turf-green);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-top: 0.35rem;
+        }
+
+        /* =========================================================
+           5. 區塊一：甲子園的由來 (Origin)
+           ========================================================= */
+        .origin-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 1.8rem;
+            align-items: start;
+        }
+
+        .origin-text h3 {
+            color: var(--soil-dark);
+            font-size: 1.2rem;
+            margin: 1.2rem 0 0.5rem 0;
+            border-left: 4px solid var(--gold-accent);
+            padding-left: 0.75rem;
+        }
+
+        .origin-text h3:first-child {
+            margin-top: 0;
+        }
+
+        .origin-text p {
+            margin-bottom: 0.9rem;
+            color: var(--text-main);
+            text-align: justify;
+        }
+
+        .info-box {
+            background-color: var(--bg-jersey);
+            border: 1px solid var(--border-color);
+            border-top: 4px solid var(--turf-green);
+            border-radius: 6px;
+            padding: 1.5rem;
+        }
+
+        .info-box h4 {
+            color: var(--turf-green);
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px dashed #CCCCCC;
+        }
+
+        .info-list {
+            list-style: none;
+        }
+
+        .info-list li {
+            padding: 0.55rem 0;
+            border-bottom: 1px solid #EAEAEA;
+            font-size: 0.95rem;
+        }
+
+        .info-list li:last-child {
+            border-bottom: none;
+        }
+
+        .info-list strong {
+            color: var(--soil-dark);
+            display: inline-block;
+            width: 110px;
+        }
+
+        /* =========================================================
+           6. 區塊二：甲子園的歷史演進時間軸 (History Timeline)
+           ========================================================= */
+        .timeline {
+            border-left: 3px solid var(--turf-green);
+            margin-left: 1rem;
+            padding-left: 1.8rem;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 1.6rem;
+        }
+
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline-item::before {
+            content: "";
+            position: absolute;
+            left: -2.32rem;
+            top: 0.35rem;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background-color: var(--gold-accent);
+            border: 3px solid var(--turf-green);
+        }
+
+        .timeline-year {
+            display: inline-block;
+            background-color: var(--turf-green);
+            color: #FFFFFF;
+            font-weight: bold;
+            font-size: 0.9rem;
+            padding: 0.15rem 0.7rem;
+            border-radius: 4px;
+            margin-bottom: 0.35rem;
+        }
+
+        .timeline-item h3 {
+            font-size: 1.15rem;
+            color: var(--soil-dark);
+            margin-bottom: 0.3rem;
+        }
+
+        .timeline-item p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* =========================================================
+           7. 區塊三：六大地區代表性出場強豪高校名錄 (Powerhouse Schools)
+           ========================================================= */
+        .region-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .region-card {
+            background-color: var(--bg-jersey);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 1.4rem;
+        }
+
+        .region-card h3 {
+            background-color: var(--soil-dark);
+            color: var(--gold-accent);
+            padding: 0.5rem 0.9rem;
+            border-radius: 4px;
+            font-size: 1.05rem;
+            margin-bottom: 1rem;
+        }
+
+        .school-entry {
+            margin-bottom: 1rem;
+            padding-bottom: 0.9rem;
+            border-bottom: 1px solid #E0E0E0;
+        }
+
+        .school-entry:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .school-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.25rem;
+        }
+
+        .school-name {
+            font-weight: bold;
+            font-size: 1.05rem;
+            color: var(--turf-green);
+        }
+
+        .school-pref {
+            font-size: 0.8rem;
+            background-color: #E2ECE9;
+            color: var(--turf-green);
+            padding: 0.1rem 0.5rem;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .school-desc {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .school-meta-tag {
+            display: inline-block;
+            margin-top: 0.35rem;
+            font-size: 0.78rem;
+            color: var(--soil-dark);
+            background-color: #EFECE6;
+            padding: 0.1rem 0.45rem;
+            border-radius: 3px;
+        }
+
+        /* =========================================================
+           8. 區塊四：1915～2026 歷代春甲及夏甲優勝高校總覽表
+           ========================================================= */
+        .filter-controls {
+            background-color: var(--bg-jersey);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 1.2rem;
+            margin-bottom: 1.2rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .era-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .era-btn {
+            background-color: #FFFFFF;
+            color: var(--text-main);
+            border: 1px solid #CCCCCC;
+            padding: 0.45rem 0.9rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .era-btn:hover {
+            border-color: var(--turf-green);
+            color: var(--turf-green);
+        }
+
+        .era-btn.active {
+            background-color: var(--turf-green);
+            color: #FFFFFF;
+            border-color: var(--turf-green);
+            font-weight: bold;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex: 1;
+            min-width: 240px;
+            max-width: 340px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.5rem 0.8rem;
+            border: 1px solid #BBBBBB;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            font-family: inherit;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--turf-green);
+        }
+
+        .table-status {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        thead {
+            background-color: var(--soil-dark);
+            color: #FFFFFF;
+        }
+
+        th {
+            padding: 0.85rem 1rem;
+            font-weight: bold;
+            white-space: nowrap;
+            border-bottom: 2px solid var(--gold-accent);
+        }
+
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #E5E5E5;
+            vertical-align: middle;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #FAFAFA;
+        }
+
+        tbody tr:hover {
+            background-color: #F0F6F4;
+        }
+
+        .year-cell {
+            font-weight: bold;
+            color: var(--soil-dark);
+            white-space: nowrap;
+        }
+
+        .badge-spring {
+            display: inline-block;
+            font-size: 0.8rem;
+            color: var(--spring-pink);
+            background-color: #FDF0F3;
+            border: 1px solid #F2C6D0;
+            padding: 0.1rem 0.45rem;
+            border-radius: 3px;
+            margin-right: 0.35rem;
+            font-weight: bold;
+        }
+
+        .badge-summer {
+            display: inline-block;
+            font-size: 0.8rem;
+            color: var(--turf-green);
+            background-color: #EBF4F1;
+            border: 1px solid #BBD8CE;
+            padding: 0.1rem 0.45rem;
+            border-radius: 3px;
+            margin-right: 0.35rem;
+            font-weight: bold;
+        }
+
+        .school-win {
+            font-weight: bold;
+            color: #111111;
+        }
+
+        .pref-small {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .tag-double {
+            display: inline-block;
+            background-color: var(--gold-accent);
+            color: var(--soil-dark);
+            font-size: 0.78rem;
+            font-weight: bold;
+            padding: 0.1rem 0.45rem;
+            border-radius: 3px;
+            margin-right: 0.3rem;
+        }
+
+        .no-result {
+            text-align: center;
+            padding: 2.5rem 1rem;
+            color: var(--text-muted);
+            display: none;
+        }
+
+        /* =========================================================
+           9. 頁尾 (Footer)
+           ========================================================= */
+        footer {
+            background-color: var(--soil-dark);
+            color: #CCCCCC;
+            text-align: center;
+            padding: 2rem 1.5rem;
+            font-size: 0.9rem;
+            border-top: 3px solid var(--gold-accent);
+        }
+
+        footer p {
+            margin-bottom: 0.4rem;
+        }
+
+        /* =========================================================
+           10. 手機版響應式微調 (Responsive Design)
+           ========================================================= */
+        @media (max-width: 768px) {
+            .origin-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero h1 {
+                font-size: 1.75rem;
+            }
+            section {
+                padding: 1.4rem;
+            }
+            th, td {
+                padding: 0.6rem 0.75rem;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =========================================================
+         頂部導覽列
+         ========================================================= -->
+    <header>
+        <div class="nav-container">
+            <a href="#" class="site-title">
+                <span class="koshien-logo-badge" aria-hidden="true">
+                    <!-- 甲子園徽章 LOGO (SVG) -->
+                    <svg width="28" height="28" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="18,3 31,9 28,25 18,33 8,25 5,9" fill="#2C221E" stroke="#D4AF37" stroke-width="2"/>
+                        <circle cx="18" cy="17" r="7" fill="#F7F7F5" stroke="#D4AF37" stroke-width="1.2"/>
+                        <path d="M13.5 12.5C15.5 15 15.5 19 13.5 21.5" stroke="#C84B68" stroke-width="1.3" stroke-linecap="round"/>
+                        <path d="M22.5 12.5C20.5 15 20.5 19 22.5 21.5" stroke="#C84B68" stroke-width="1.3" stroke-linecap="round"/>
+                    </svg>
+                </span>
+                <span class="brand-text-group">
+                    <span>甲子園 <span>KOSHIEN</span></span>
+                    <span class="brand-sub">HANSHIN KOSHIEN STADIUM • 1915–2026</span>
+                </span>
+            </a>
+            <nav>
+                <ul>
+                    <li><a href="#origin">甲子園的由來</a></li>
+                    <li><a href="#history">歷史演進</a></li>
+                    <li><a href="#schools">春甲夏甲出場高校</a></li>
+                    <li><a href="#champions">歷代優勝高校總表</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         頁首主視覺橫幅（背景使用甲子園球場照片，載入失敗則自動隱藏以顯示深綠黑土漸層）
+         ========================================================= -->
+    <div class="hero">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Hanshin_Koshien_Stadium_2007-21.jpg/1280px-Hanshin_Koshien_Stadium_2007-21.jpg"
+             alt="阪神甲子園球場外觀與球場景致"
+             class="hero-bg-photo"
+             onerror="this.style.display='none';">
+        <div class="hero-overlay"></div>
+
+        <div class="hero-content">
+            <div class="hero-badge">日本高校野球最高殿堂 • 1915～2026 百年聖地資料庫</div>
+            <h1>阪神甲子園球場與日本高校野球全紀錄</h1>
+            <p>完整收錄甲子園的命名由來、百年歷史演進、1915～2026 年代表性進入春甲與夏甲高校，以及歷屆春季選拔賽（第1～98回）與夏季選手權大會（第1～108回）優勝高校總覽。</p>
+            <div class="hero-links">
+                <a href="#champions" class="btn-primary">查詢 1915～2026 歷代優勝表</a>
+                <a href="#origin" class="btn-secondary">了解甲子園的由來</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         主要內容區
+         ========================================================= -->
+    <main>
+
+        <!-- 區塊 1：甲子園的由來 -->
+        <section id="origin">
+            <div class="section-header">
+                <h2>一、甲子園的由來與球場象徵</h2>
+                <p>從「甲子」干支吉年到爬滿常春藤的野球聖地</p>
+            </div>
+
+            <div class="origin-grid">
+                <div class="origin-text">
+                    <h3>1. 為什麼命名為「甲子園」？</h3>
+                    <p>
+                        1915年（大正4年），第一屆「全國中等學校優勝野球大會」（現夏季甲子園）在大阪府豐中球場創辦。隨著賽事人氣暴增，原有的豐中球場與鳴尾球場已無法容納湧入的數萬名觀眾。為了提供更安全、規模更大的場地，阪神電氣鐵道公司決定在兵庫縣武庫郡鳴尾村（現兵庫縣西宮市）興建一座現代化大型棒球場。
+                    </p>
+                    <p>
+                        這座球場於 <strong>1924年（大正13年）8月1日</strong> 正式落成。由於 1924 年在中國傳統干支紀年法中恰好逢<strong>「甲子（きのえね）」年</strong>——這是六十甲子循環的第一年，自古被視為萬象更新、極具祥瑞的吉年，因此球場便以此命名為<strong>「甲子園大運動場」</strong>，並於 1947 年正式定名為<strong>「阪神甲子園球場」</strong>。
+                    </p>
+
+                    <h3>2. 「甲子園黑土」與外牆常春藤的意義</h3>
+                    <p>
+                        <strong>甲子園黑土：</strong>為了減少烈日下的地面反光並提升大雨後的排水效率，球場內野採用來自鹿兒島等地的火山灰黑土與海砂依季節比例混合而成。對高中球員而言，在落敗後跪地將黑土裝進袋子帶回家，象徵將青春與夢想的印記永遠珍藏。
+                    </p>
+                    <p>
+                        <strong>外牆常春藤：</strong>球場落成初期外牆為裸露的混凝土，建築師為美化外觀並調節室內溫度，在牆基種植了常春藤。歷經百年歲月，翠綠茂密的常春藤覆蓋整座球場外牆，成為甲子園最具代表性的歷史地標。
+                    </p>
+                </div>
+
+                <!-- 右側基本檔案資訊卡 -->
+                <aside class="info-box">
+                    <h4>阪神甲子園球場基本檔案</h4>
+                    <ul class="info-list">
+                        <li><strong>正式名稱：</strong>阪神甲子園球場</li>
+                        <li><strong>所在地點：</strong>日本兵庫縣西宮市甲子園町1-82</li>
+                        <li><strong>落成日期：</strong>1924年（大正13年）8月1日</li>
+                        <li><strong>命名由來：</strong>1924年適逢干支紀年「甲子」年</li>
+                        <li><strong>容納人數：</strong>約 47,508 人</li>
+                        <li><strong>球場尺寸：</strong>兩翼 95 公尺、中外野 118 公尺</li>
+                        <li><strong>春天大賽：</strong>選拔高等學校野球大會（紫紺優勝旗）</li>
+                        <li><strong>夏天大賽：</strong>全國高等學校野球選手權大會（深紅優勝旗）</li>
+                    </ul>
+                </aside>
+            </div>
+        </section>
+
+        <!-- 區塊 2：甲子園的歷史演進 -->
+        <section id="history">
+            <div class="section-header">
+                <h2>二、甲子園的歷史演進（1915～2026）</h2>
+                <p>見證日本高校野球超過一世紀的發展脈絡</p>
+            </div>
+
+            <div class="timeline">
+                <div class="timeline-item">
+                    <span class="timeline-year">1915年（大正4年）</span>
+                    <h3>夏季甲子園的前身正式創辦</h3>
+                    <p>由朝日新聞社主辦的「第1屆全國中等學校優勝野球大會」在大阪府豐中球場開打，共有10支地方代表隊參賽，首屆冠軍由京都二中奪得。</p>
+                </div>
+
+                <div class="timeline-item">
+                    <span class="timeline-year">1924年（大正13年）</span>
+                    <h3>甲子園大運動場落成與春甲創辦</h3>
+                    <p>春季「第1屆選拔中等學校野球大會」於名古屋山本球場創辦；同年8月甲子園球場落成並舉辦第10屆夏季大賽，隔年（1925年）起春、夏兩季大賽皆固定於甲子園舉行。</p>
+                </div>
+
+                <div class="timeline-item">
+                    <span class="timeline-year">1941年～1945年</span>
+                    <h3>太平洋戰爭爆發與賽事中斷</h3>
+                    <p>因二戰戰事擴大，1941年夏季大賽在地方預賽階段被迫中止；1942年至1945年間春甲與夏甲全面停辦（1942年文部省曾舉辦非官方的「幻之甲子園」）。</p>
+                </div>
+
+                <div class="timeline-item">
+                    <span class="timeline-year">1946年～1948年</span>
+                    <h3>戰後復辦與學制改革更名</h3>
+                    <p>1946年夏季大賽於西宮球場恢復舉辦，1947年重返甲子園。1948年配合日本新學制實施，正式更名為現今的「選拔高等學校野球大會（春甲）」與「全國高等學校野球選手權大會（夏甲）」。</p>
+                </div>
+
+                <div class="timeline-item">
+                    <span class="timeline-year">1974年（昭和49年）</span>
+                    <h3>正式導入金屬球棒與地方代表制度確立</h3>
+                    <p>考量木棒成本高昂且易斷裂，1974年夏季大賽起正式允許使用金屬球棒，帶動高校野球打擊火力與比賽戲劇性大幅提升；1978年起確立「一府縣一代表」（北海道、東京各兩校）共49校參賽制度。</p>
+                </div>
+
+                <div class="timeline-item">
+                    <span class="timeline-year">2007年～2010年</span>
+                    <h3>平成大整修工程</h3>
+                    <p>在不影響春甲與夏甲賽程的前提下，球場進行大規模耐震與現代化整修，拓寬觀眾席並更新「銀傘」大屋頂，同時完整保留外牆常春藤。</p>
+                </div>
+
+                <div class="timeline-item">
+                    <span class="timeline-year">2020年（令和2年）</span>
+                    <h3>COVID-19 疫情停辦與交流試合</h3>
+                    <p>受全球疫情影響，春甲（第92屆）與夏甲（第102屆）自二戰後首度全面取消。高野連於同年8月特別舉辦「2020年甲子園高校野球交流試合」，讓原定春甲入選的32校各打一場圓夢比賽。</p>
+                </div>
+
+                <div class="timeline-item">
+                    <span class="timeline-year">2024年～2026年</span>
+                    <h3>球場建場百週年與新規則時代</h3>
+                    <p>2024年阪神甲子園球場迎來落成100週年紀念；同時全面導入低反發規格新基準金屬球棒與投球數限制，在兼顧球員健康與安全下，持續書寫 2025、2026 年的新世代篇章。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊 3：1915～2026 代表性進入春甲及夏甲的高校名錄 -->
+        <section id="schools">
+            <div class="section-header">
+                <h2>三、1915～2026 代表性進入春甲及夏甲高校名錄</h2>
+                <p>整理自 1915 年夏季大會創始至 2026 年春夏兩季，歷代頻繁進入春甲、夏甲並具代表性戰績的高校</p>
+            </div>
+
+            <div class="region-grid">
+                <!-- 1. 北海道・東北地區 -->
+                <div class="region-card">
+                    <h3>北海道・東北地區</h3>
+                    <div class="school-entry">
+                        <div class="school-header">
+                            <span class="school-name">北海高校</span>
+                            <span class="school-pref">北海道</span>
+                        </div>
+                        <p class="school-desc">夏季甲子園出場次數全國最多（逾40次），擁有超過百年的悠久歷史，2016年曾打進夏甲決賽獲得亞軍。</p>
+                    </div>
+                    <div class="school-entry">
+                        <div class="school-header">
+                            <span class="school-name">仙台育英</span>
+                            <span class="school-pref">宮城縣</span>
+                        </div>
+                        <p class="school-desc">東北地區第一名門，春、夏甲累計出場逾45次。2022年奪得第104屆夏甲冠軍，實現東北地區百年來「優勝旗跨過白河關」的宿願。</p>
+                    </div>
+                    <div class="school-entry">
+                        <div class="school-header">
+                            <span class="school-name">花卷東</span>
+                            <span class="school-pref">岩手縣</span>
+                        </div>
+                        <p class="school-desc">近年東北強豪代表，培育出菊池雄星、大谷翔平等世界級球星，多次闖入春甲與夏甲四強。</p>
+                    </div>
+                </div>
+
+                <!-- 2. 關東地區 -->
+                <div class="region-card">
+                    <h3>關東地區</h3>
+                    <div class="school-entry">
+                        <div class="school-header">
+                            <span class="school-name">橫濱高校</span>
+                            <span class="school-pref">神奈川縣</span>
+                        </div>
+                        <p class="school-desc">關東常勝軍，春甲4冠、夏甲2冠。1998年由松坂大輔領軍達成春夏連霸，2025年再度奪得第97屆春甲冠軍。</p>
+                    </div>
+                    <div class="school-entry">
+                        <div class="school-header">
+                            <span class="school-name">早稻田實業</span>
+                            <span class="school-pref">東京都</span>
+                        </div>
+                        <p class="school-desc">春、夏甲合計出場逾50次。1957年王貞治投出無安打奪春甲冠軍；2006年齋藤佑樹率隊在延長重賽後奪得首座夏甲冠軍。</p>
+                    </div>
+                    <div class="school-entry">
+                        <div class="school-header">
+                            <span class="school-name">作新學院 / 健大高崎</span>
+                            <span class="school-pref">栃木 / 群馬</span>
+                        </div>
+                        <p class="school-desc">作新學院為1962年史上首支春夏連霸名校；健大高崎則以「機動破壞」跑壘戰術聞名，並奪下2024年春甲冠軍。</p>
+                    </div>
+                </div>
+
+                <!-- 3. 東海・北信越地區 -->
+                <div class="region-card">
+                    <h3>東海・北信越地區</h3>
+                    <div class="school-entry">
+                        <div class="school-header">
+                            <span class="school-name">中京大中京</span>
+                            <span class="school-pref">愛知縣</span>
+                        </div>
+                        <p class="school-desc">日本高校野球史上累計勝場數與夏甲奪冠次數（7次）最高名校，1931～1933年曾締造夏甲史無前例的三連霸。</p>
+                    </div>
+                    <div class="school-entry">
+                        <div class="school-header">
+                            <span class="school-name">愛工大名電 / 東邦</span>
+                            <span class="school-pref">愛知縣</span>
+                        </div>
+                        <p class="school-desc">愛工大名電為鈴木一朗母校，屢次代表愛知出征；東邦高校則擁有春甲5次奪冠（史上最多）的輝煌紀錄。</p>
+                    </div>
+                    <div class="school-entry">
+                        <div class="school-header">
+                            <span class="school-name">星稜高校</span>
+                            <span class="school-pref">石川縣</span>
+                        </div>
+                        <p class="school-desc">北信越地區龍頭，松井秀喜母校，累計出場春、夏甲逾35次，屢次在全國大賽展現頑強韌性。</p>
+                    </div>
+                </div>
+
+                <!-- 4. 近畿地區 -->
+                <div class="region-card">
+                    <h3>近畿地區（激戰中心）</h3>
+                    <div class="school-entry">
+                        <div class="school-header">
+                            <span class="school-name">大阪桐蔭</span>
+                            <span class="school-pref">大阪府</span>
+                        </div>
+                        <p class="school-desc">1991年夏甲初登場即奪冠，史上唯一達成兩度「春夏連霸」（2012、2018）；2022年春甲封王，並於 2026 年奪得第98回春甲冠軍。</p>
+                        <span class="school-meta-tag">春甲5冠・夏甲5冠（春夏甲常客）</span>
+                    </div>
+                    <div class="school-entry">
+                        <div class="school-header">
+                            <span class="school-name">龍谷大平安 / PL學園</span>
+                            <span class="school-pref">京都 / 大阪</span>
+                        </div>
+                        <p class="school-desc">龍谷大平安春甲出場逾40次居全國第一（2014春甲奪冠）；PL學園則在1978～1987年間多次進出春夏甲並締造7冠王朝。</p>
+                        <span class="school-meta-tag">春甲・夏甲傳統勁旅</span>
+                    </div>
+                    <div class="school-entry">
+                        <div class="school-header">
+                            <span class="school-name">智辯和歌山 / 報德學園</span>
+                            <span class="school-pref">和歌山 / 兵庫</span>
+                        </div>
+                        <p class="school-desc">智辯和歌山多次進軍春夏甲，2021、2026年奪得夏甲冠軍；報德學園春甲3冠、夏甲1冠，為兵庫縣代表性常客。</p>
+                        <span class="school-meta-tag">智辯和歌山夏甲4冠・報德春甲3冠</span>
+                    </div>
+                </div>
+
+                <!-- 5. 中國・四國地區 -->
+                <div class="region-card">
+                    <h3>中國・四國地區</h3>
+                    <div class="school-entry">
+                        <div class="school-header">
+                            <span class="school-name">廣陵高校 / 廣島商</span>
+                            <span class="school-pref">廣島縣</span>
+                        </div>
+                        <p class="school-desc">廣島雙雄：廣陵春甲3冠、夏甲4度亞軍；廣島商業則以細膩短打與守備戰術著稱，夏甲曾6度奪冠。</p>
+                    </div>
+                    <div class="school-entry">
+                        <div class="school-header">
+                            <span class="school-name">明德義塾</span>
+                            <span class="school-pref">高知縣</span>
+                        </div>
+                        <p class="school-desc">四國地區常勝軍，累計出場春、夏甲逾40次，2002年奪得夏甲冠軍，以嚴謹戰術與鐵血守備聞名。</p>
+                    </div>
+                    <div class="school-entry">
+                        <div class="school-header">
+                            <span class="school-name">高松商 / 松山商</span>
+                            <span class="school-pref">香川 / 愛媛</span>
+                        </div>
+                        <p class="school-desc">四國百年傳統名門，松山商曾五度奪得夏甲冠軍（含1996年著名的「奇蹟的本壘觸殺」決賽）。</p>
+                    </div>
+                </div>
+
+                <!-- 6. 九州・沖繩地區 -->
+                <div class="region-card">
+                    <h3>九州・沖繩地區</h3>
+                    <div class="school-entry">
+                        <div class="school-header">
+                            <span class="school-name">沖繩尚學 / 興南</span>
+                            <span class="school-pref">沖繩縣</span>
+                        </div>
+                        <p class="school-desc">沖繩尚學於1999年為沖繩奪下史上首座甲子園（春甲）冠軍，2025年再奪夏甲冠軍；興南高校則於2010年締造春夏連霸偉業。</p>
+                    </div>
+                    <div class="school-entry">
+                        <div class="school-header">
+                            <span class="school-name">九州國際大付 / 明豐</span>
+                            <span class="school-pref">福岡 / 大分</span>
+                        </div>
+                        <p class="school-desc">九州地區近年最具代表性的強豪，定期代表福岡與大分站上春、夏甲舞台並屢創佳績。</p>
+                    </div>
+                    <div class="school-entry">
+                        <div class="school-header">
+                            <span class="school-name">鹿兒島實業 / 熊本工</span>
+                            <span class="school-pref">鹿兒島 / 熊本</span>
+                        </div>
+                        <p class="school-desc">南九州傳統強權，培育出多位職棒名投與強打，春、夏甲累計出場皆超過30次。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊 4：1915～2026 歷代春甲及夏甲優勝高校總覽表 -->
+        <section id="champions">
+            <div class="section-header">
+                <h2>四、1915～2026 歷代春甲及夏甲優勝高校總覽表</h2>
+                <p>完整收錄 1915 年創始至 2026 年最新一屆的春甲（第1～98屆）與夏甲（第1～108屆）冠軍紀錄</p>
+            </div>
+
+            <!-- 篩選與搜尋控制列 -->
+            <div class="filter-controls">
+                <div class="era-buttons" id="era-buttons">
+                    <button type="button" class="era-btn active" data-era="all">全部年份 (1915-2026)</button>
+                    <button type="button" class="era-btn" data-era="reiwa">令和最新 (2019-2026)</button>
+                    <button type="button" class="era-btn" data-era="heisei">平成年代 (1989-2018)</button>
+                    <button type="button" class="era-btn" data-era="showa_post">昭和戰後 (1946-1988)</button>
+                    <button type="button" class="era-btn" data-era="prewar">戰前時期 (1915-1945)</button>
+                </div>
+
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="輸入校名、年份或縣市搜尋（例：大阪桐蔭、2025）">
+                </div>
+            </div>
+
+            <!-- 顯示筆數狀態列 -->
+            <div class="table-status">
+                <span id="record-count">目前顯示：112 個年度完整紀錄</span>
+                <span>註：春甲創始於 1924 年，夏甲創始於 1915 年</span>
+            </div>
+
+            <!-- 資料表格 -->
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>西元年</th>
+                            <th>春季甲子園（選拔大會）優勝</th>
+                            <th>夏季甲子園（選手權大會）優勝</th>
+                            <th>備註 / 重要里程碑</th>
+                        </tr>
+                    </thead>
+                    <tbody id="champions-tbody">
+                        <!-- 由下方 JavaScript 自動生成 1915～2026 完整 112 年資料 -->
+                    </tbody>
+                </table>
+                <div id="no-result" class="no-result">
+                    查無符合條件的紀錄，請嘗試輸入其他校名或年份關鍵字。
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =========================================================
+         頁尾版權說明
+         ========================================================= -->
+    <footer>
+        <p><strong>阪神甲子園球場與日本高校野球全紀錄（1915～2026）</strong></p>
+        <p>本網頁為純淨單一 HTML 檔案架構，可直接透過 Notepad++ 編輯與瀏覽器開啟檢視。</p>
+    </footer>
+
+    <!-- =========================================================
+         原生 JavaScript：1915～2026 完整資料庫與表格篩選功能
+         ========================================================= -->
+    <script>
+        // 1915～2026 完整歷年春甲（第1～98屆）與夏甲（第1～108屆）優勝資料庫
+        // 格式：[西元年, 春甲屆數與校名(縣市), 夏甲屆數與校名(縣市), 重要備註]
+        const koshienHistoryData = [
+            [2026, "第98屆 大阪桐蔭（大阪）", "第108屆 智辯和歌山（和歌山）", "大阪桐蔭奪春甲第5冠；智辯和歌山奪夏甲第4冠"],
+            [2025, "第97屆 橫濱（神奈川）", "第107屆 沖繩尚學（沖繩）", "橫濱奪春甲第4冠；沖繩尚學首奪夏甲深紅優勝旗"],
+            [2024, "第96屆 健大高崎（群馬）", "第106屆 京都國際（京都）", "阪神甲子園球場建場100週年紀念；兩校皆為首奪該項冠軍"],
+            [2023, "第95屆 山梨學院（山梨）", "第105屆 慶應（神奈川）", "山梨學院為山梨縣首奪甲子園冠軍；慶應睽違107年夏甲奪冠"],
+            [2022, "第94屆 大阪桐蔭（大阪）", "第104屆 仙台育英（宮城）", "仙台育英奪冠，優勝旗史上首度跨越白河關進入東北地區"],
+            [2021, "第93屆 東海大相模（神奈川）", "第103屆 智辯和歌山（和歌山）", "夏甲決賽上演智辯學園與智辯和歌山兄弟校對決"],
+            [2020, "第92屆 因疫情停辦", "第102屆 因疫情停辦", "受COVID-19影響停辦，8月另舉辦32校甲子園交流試合"],
+            [2019, "第91屆 東邦（愛知）", "第101屆 履正社（大阪）", "平成最後春甲由東邦奪第5冠；令和首屆夏甲由履正社首奪冠"],
+            [2018, "第90屆 大阪桐蔭（大阪）", "第100屆 大阪桐蔭（大阪）", "【春夏連霸】第100回紀念大會，大阪桐蔭締造史上首次兩度春夏連霸"],
+            [2017, "第89屆 大阪桐蔭（大阪）", "第99屆 花咲德榮（埼玉）", "花咲德榮為埼玉縣奪得史上首座夏季甲子園冠軍"],
+            [2016, "第88屆 智辯學園（奈良）", "第98屆 作新學院（栃木）", "作新學院睽違54年再度奪得夏甲冠軍"],
+            [2015, "第87屆 敦賀氣比（福井）", "第97屆 東海大相模（神奈川）", "敦賀氣比為北陸地區奪得史上首座甲子園冠軍"],
+            [2014, "第86屆 龍谷大平安（京都）", "第96屆 大阪桐蔭（大阪）", "龍谷大平安達成甲子園通算100勝並首奪春甲冠軍"],
+            [2013, "第85屆 浦和學院（埼玉）", "第95屆 前橋育英（群馬）", "前橋育英夏季甲子園初出場即奪冠"],
+            [2012, "第84屆 大阪桐蔭（大阪）", "第94屆 大阪桐蔭（大阪）", "【春夏連霸】王牌藤浪晉太郎與捕手森友哉領軍達成春夏連霸"],
+            [2011, "第83屆 東海大相模（神奈川）", "第93屆 日大三（西東京）", "311東日本大地震後舉行，日大三展現強大打線奪冠"],
+            [2010, "第82屆 興南（沖繩）", "第92屆 興南（沖繩）", "【春夏連霸】左投島袋洋獎領軍，為沖繩縣首度帶回夏甲優勝旗"],
+            [2009, "第81屆 清峰（長崎）", "第91屆 中京大中京（愛知）", "中京大中京奪得隊史第7座夏甲冠軍（全國最多）"],
+            [2008, "第80屆 沖繩尚學（沖繩）", "第90屆 大阪桐蔭（大阪）", "沖繩尚學第二度奪得春甲冠軍"],
+            [2007, "第79屆 常葉菊川（靜岡）", "第89屆 佐賀北（佐賀）", "佐賀北決賽8局下半敲出逆轉滿貫全壘打奪冠"],
+            [2006, "第78屆 橫濱（神奈川）", "第88屆 早稻田實（西東京）", "夏甲決賽齋藤佑樹與田中將大延長15局平手後隔日重賽"],
+            [2005, "第77屆 愛工大名電（愛知）", "第87屆 駒大苫小牧（南北海道）", "駒大苫小牧成為戰後首支達成夏季甲子園二連霸的球隊"],
+            [2004, "第76屆 濟美（愛媛）", "第86屆 駒大苫小牧（南北海道）", "駒大苫小牧為北海道奪得史上首座甲子園冠軍"],
+            [2003, "第75屆 廣陵（廣島）", "第85屆 常總學院（茨城）", "木內幸男監督率常總學院擊敗東北高校（達比修有）奪冠"],
+            [2002, "第74屆 報德學園（兵庫）", "第84屆 明德義塾（高知）", "明德義塾奪得隊史首座甲子園冠軍"],
+            [2001, "第73屆 常總學院（茨城）", "第83屆 日大三（西東京）", "春甲首度導入「21世紀枠」特別選拔名額"],
+            [2000, "第72屆 東海大相模（神奈川）", "第82屆 智辯和歌山（和歌山）", "智辯和歌山單屆敲出11支全壘打創當時大會紀錄"],
+            [1999, "第71屆 沖繩尚學（沖繩）", "第81屆 桐生第一（群馬）", "沖繩尚學為沖繩縣奪得史上第一座甲子園大賽冠軍"],
+            [1998, "第70屆 橫濱（神奈川）", "第80屆 橫濱（神奈川）", "【春夏連霸】松坂大輔在夏甲決賽投出無安打比賽完成連霸"],
+            [1997, "第69屆 天理（奈良）", "第79屆 智辯和歌山（和歌山）", "智辯和歌山首次奪得夏季甲子園冠軍"],
+            [1996, "第68屆 鹿兒島實（鹿兒島）", "第78屆 松山商（愛媛）", "夏甲決賽延長10局著名的「奇蹟的本壘觸殺」名場面"],
+            [1995, "第67屆 觀音寺中央（香川）", "第77屆 帝京（東東京）", "阪神大地震後舉辦春甲，傳遞復興希望"],
+            [1994, "第66屆 智辯和歌山（和歌山）", "第76屆 佐賀商（佐賀）", "佐賀商決賽9局上半敲出滿貫全壘打逆轉奪冠"],
+            [1993, "第65屆 上宮（大阪）", "第75屆 育英（兵庫）", "上宮首度奪得春甲冠軍"],
+            [1992, "第64屆 帝京（東京）", "第74屆 西日本短大付（福岡）", "夏甲松井秀喜單場遭敬遠保送5次引發全國話題"],
+            [1991, "第63屆 廣陵（廣島）", "第73屆 大阪桐蔭（大阪）", "大阪桐蔭創部僅4年即首奪夏甲冠軍"],
+            [1990, "第62屆 近大付（大阪）", "第72屆 天理（奈良）", "天理奪得隊史第2座夏甲冠軍"],
+            [1989, "第61屆 東邦（愛知）", "第71屆 帝京（東東京）", "平成元年首屆賽事；夏甲決賽帝京延長10局完封仙台育英"],
+            [1988, "第60屆 宇和島東（愛媛）", "第70屆 廣島商（廣島）", "昭和最後一年大賽；廣島商奪隊史第6座夏甲冠軍"],
+            [1987, "第59屆 PL學園（大阪）", "第69屆 PL學園（大阪）", "【春夏連霸】立浪和義領軍達成PL學園史上首度春夏連霸"],
+            [1986, "第58屆 池田（德島）", "第68屆 天理（奈良）", "天理首次奪得夏甲冠軍"],
+            [1985, "第57屆 伊野商（高知）", "第67屆 PL學園（大阪）", "KK組合（桑田真澄、清原和博）高三最後一夏奪冠"],
+            [1984, "第56屆 岩倉（東京）", "第66屆 取手二（茨城）", "木內幸男率取手二在決賽擊敗PL學園奪冠"],
+            [1983, "第55屆 池田（德島）", "第65屆 PL學園（大阪）", "一年級KK組合在夏甲四強擊敗王者池田並最終奪冠"],
+            [1982, "第54屆 PL學園（大阪）", "第64屆 池田（德島）", "池田高校「山彥打線」掀起強力棒球旋風"],
+            [1981, "第53屆 PL學園（大阪）", "第63屆 報德學園（兵庫）", "報德學園首度奪得夏甲冠軍"],
+            [1980, "第52屆 高知商（高知）", "第62屆 橫濱（神奈川）", "愛甲猛領軍橫濱高校首次奪得夏甲冠軍"],
+            [1979, "第51屆 箕島（和歌山）", "第61屆 箕島（和歌山）", "【春夏連霸】夏甲三回戰對星稜延長18局逆轉勝被譽為史上最佳戰役"],
+            [1978, "第50屆 濱松商（靜岡）", "第60屆 PL學園（大阪）", "確立全國49代表校制度；PL學園首度奪得夏甲冠軍"],
+            [1977, "第49屆 箕島（和歌山）", "第59屆 東洋大姬路（兵庫）", "夏甲決賽東洋大姬路延長10局再見三分砲奪冠"],
+            [1976, "第48屆 崇德（廣島）", "第58屆 櫻美林（西東京）", "櫻美林初出場即奪得夏甲冠軍"],
+            [1975, "第47屆 高知（高知）", "第57屆 習志野（千葉）", "習志野奪得隊史第2座夏甲冠軍"],
+            [1974, "第46屆 報德學園（兵庫）", "第56屆 銚子商（千葉）", "夏甲正式開放使用金屬球棒；銚子商奪冠"],
+            [1973, "第45屆 橫濱（神奈川）", "第55屆 廣島商（廣島）", "江川卓在春甲創下單屆60次三振驚人紀錄"],
+            [1972, "第44屆 日大櫻丘（東京）", "第54屆 津久見（大分）", "津久見首度奪得夏甲冠軍"],
+            [1971, "第43屆 日大三（東京）", "第53屆 桐蔭學園（神奈川）", "桐蔭學園創校僅7年、初出場即奪夏甲冠軍"],
+            [1970, "第42屆 箕島（和歌山）", "第52屆 東海大相模（神奈川）", "原貢監督率東海大相模首次稱霸夏甲"],
+            [1969, "第41屆 三重（三重）", "第51屆 松山商（愛媛）", "夏甲決賽松山商與三澤（太田幸司）延長18局0-0平手重賽"],
+            [1968, "第40屆 大宮工（埼玉）", "第50屆 興國（大阪）", "第50回紀念大會，全部47都道府縣皆派出代表隊"],
+            [1967, "第39屆 津久見（大分）", "第49屆 習志野（千葉）", "習志野首次奪得夏甲冠軍"],
+            [1966, "第38屆 中京商（愛知）", "第48屆 中京商（愛知）", "【春夏連霸】中京商達成史上第二度春夏連霸"],
+            [1965, "第37屆 岡山東商（岡山）", "第47屆 三池工（福岡）", "原貢監督率三池工奪得夏甲冠軍"],
+            [1964, "第36屆 德島海南（德島）", "第46屆 高知（高知）", "尾崎行雄（浪商）等名投活躍的年代"],
+            [1963, "第35屆 下關商（山口）", "第45屆 明星（大阪）", "第45回紀念大會全國代表出賽"],
+            [1962, "第34屆 作新學院（栃木）", "第44屆 作新學院（栃木）", "【春夏連霸】八木澤莊六領軍達成日本高校野球史上首次春夏連霸"],
+            [1961, "第33屆 法政二（神奈川）", "第43屆 浪商（大阪）", "法政二達成夏春連霸；浪商由尾崎行雄領軍奪夏甲"],
+            [1960, "第32屆 高松商（香川）", "第42屆 法政二（神奈川）", "春甲決賽高松商敲出甲子園史上首支決賽再見全壘打"],
+            [1959, "第31屆 中京商（愛知）", "第41屆 西條（愛媛）", "西條首度奪得夏甲冠軍"],
+            [1958, "第30屆 濟濟黌（熊本）", "第40屆 柳井（山口）", "第40回紀念大會，板東英二在夏甲創單屆83次三振紀錄"],
+            [1957, "第29屆 早稻田實（東京）", "第39屆 廣島商（廣島）", "王貞治代表早稻田實完封奪得春甲冠軍"],
+            [1956, "第28屆 中京商（愛知）", "第38屆 平安（京都）", "平安高校奪得隊史第3座夏甲冠軍"],
+            [1955, "第27屆 浪華商（大阪）", "第37屆 四日市（三重）", "四日市首次奪得夏甲冠軍"],
+            [1954, "第26屆 飯田長姬（長野）", "第36屆 中京商（愛知）", "中京商戰後首度奪得夏甲冠軍"],
+            [1953, "第25屆 洲本（兵庫）", "第35屆 松山商（愛媛）", "松山商奪得戰後首座夏甲冠軍"],
+            [1952, "第24屆 靜岡商（靜岡）", "第34屆 蘆屋（兵庫）", "蘆屋高校奪得夏甲冠軍"],
+            [1951, "第23屆 鳴門（德島）", "第33屆 平安（京都）", "平安高校奪得戰後首座夏甲冠軍"],
+            [1950, "第22屆 韮山（靜岡）", "第32屆 松山東（愛媛）", "松山東奪得夏甲冠軍"],
+            [1949, "第21屆 北野（大阪）", "第31屆 湘南（神奈川）", "湘南高校為神奈川縣奪得史上首座夏甲冠軍"],
+            [1948, "第20屆 京都一商（京都）", "第30屆 小倉（福岡）", "配合新學制正式更名為「高等學校野球大會」；小倉達成夏甲二連霸"],
+            [1947, "第19屆 德島商（德島）", "第29屆 小倉中（福岡）", "賽事重返改名後的「阪神甲子園球場」舉行"],
+            [1946, "因戰後復原停辦", "第28屆 浪華商（大阪）", "二戰後夏甲率先於阪急西宮球場恢復舉辦"],
+            [1945, "因二戰停辦", "因二戰停辦", "太平洋戰爭末期停辦"],
+            [1944, "因二戰停辦", "因二戰停辦", "太平洋戰爭期間停辦"],
+            [1943, "因二戰停辦", "因二戰停辦", "太平洋戰爭期間停辦"],
+            [1942, "因二戰停辦", "因二戰停辦", "文部省於甲子園舉辦非官方「大日本學徒體育振興大會」"],
+            [1941, "第18屆 東邦商（愛知）", "第27屆 因戰事擴大中止", "夏甲在地方預賽進行期間因戰局惡化宣告中止"],
+            [1940, "第17屆 岐阜商（岐阜）", "第26屆 海草中（和歌山）", "嶋清一在1939夏甲連續五場完封（含決賽無安打），海草中二連霸"],
+            [1939, "第16屆 東邦商（愛知）", "第25屆 海草中（和歌山）", "傳奇左投嶋清一締造單屆5完封神話"],
+            [1938, "第15屆 中京商（愛知）", "第24屆 平安中（京都）", "平安中首度奪得夏甲冠軍"],
+            [1937, "第14屆 浪華商（大阪）", "第23屆 中京商（愛知）", "中京商奪得隊史第4座夏甲冠軍"],
+            [1936, "第13屆 愛知商（愛知）", "第22屆 岐阜商（岐阜）", "岐阜商首次奪得夏甲冠軍"],
+            [1935, "第12屆 岐阜商（岐阜）", "第21屆 松山商（愛媛）", "澤村榮治等名投活躍年代"],
+            [1934, "第11屆 東邦商（愛知）", "第20屆 吳港中（廣島）", "藤村富美男領軍吳港中奪得夏甲冠軍"],
+            [1933, "第10屆 岐阜商（岐阜）", "第19屆 中京商（愛知）", "中京商準決賽延長25局擊敗明石中並達成夏甲三連霸"],
+            [1932, "第9屆 松山商（愛媛）", "第18屆 中京商（愛知）", "中京商達成夏甲二連霸"],
+            [1931, "第8屆 廣島商（廣島）", "第17屆 中京商（愛知）", "台灣嘉義農林（KANO）初出場即勇奪夏甲準優勝（亞軍）"],
+            [1930, "第7屆 第一神港商（兵庫）", "第16屆 廣島商（廣島）", "廣島商達成夏甲二連霸"],
+            [1929, "第6屆 第一神港商（兵庫）", "第15屆 廣島商（廣島）", "第一神港商達成春甲二連霸"],
+            [1928, "第5屆 關西學院中（兵庫）", "第14屆 松本商（長野）", "松本商奪得隊史第2座夏甲冠軍"],
+            [1927, "第4屆 和歌山中（和歌山）", "第13屆 高松商（香川）", "高松商奪得夏甲冠軍"],
+            [1926, "第3屆 廣陵中（廣島）", "第12屆 靜岡中（靜岡）", "靜岡中首次奪得夏甲冠軍"],
+            [1925, "第2屆 松山商（愛媛）", "第11屆 高松商（香川）", "春季選拔大會首度移師至甲子園大運動場舉行"],
+            [1924, "第1屆 高松商（香川）", "第10屆 廣島商（廣島）", "春甲創辦；同年8月「甲子園大運動場」落成啟用"],
+            [1923, "尚未創辦", "第9屆 甲陽中（兵庫）", "最後一屆於鳴尾球場舉辦的夏季大會"],
+            [1922, "尚未創辦", "第8屆 和歌山中（和歌山）", "和歌山中達成夏甲二連霸"],
+            [1921, "尚未創辦", "第7屆 和歌山中（和歌山）", "和歌山中首度奪得夏甲冠軍"],
+            [1920, "尚未創辦", "第6屆 關西學院中（兵庫）", "關西學院中首次奪冠"],
+            [1919, "尚未創辦", "第5屆 神戶一中（兵庫）", "神戶一中首度奪冠"],
+            [1918, "尚未創辦", "第4屆 因米騷動中止", "14支代表隊已齊聚鳴尾球場，因全國米騷動事件臨時取消"],
+            [1917, "尚未創辦", "第3屆 愛知一中（愛知）", "賽事移師兵庫縣鳴尾球場舉行"],
+            [1916, "尚未創辦", "第2屆 慶應普通部（東京）", "關東學校首度奪得夏季大賽冠軍"],
+            [1915, "尚未創辦", "第1屆 京都二中（京都）", "第1屆全國中等學校優勝野球大會於大阪府豐中球場創始"]
+        ];
+
+        // 取得 DOM 元素
+        const tbody = document.getElementById("champions-tbody");
+        const recordCount = document.getElementById("record-count");
+        const noResult = document.getElementById("no-result");
+        const eraButtons = document.querySelectorAll(".era-btn");
+        const searchInput = document.getElementById("search-input");
+
+        let currentEra = "all";
+        let searchKeyword = "";
+
+        // 判斷年份所屬時代區間
+        function matchEra(year, era) {
+            if (era === "all") return true;
+            if (era === "reiwa") return year >= 2019 && year <= 2026;
+            if (era === "heisei") return year >= 1989 && year <= 2018;
+            if (era === "showa_post") return year >= 1946 && year <= 1988;
+            if (era === "prewar") return year >= 1915 && year <= 1945;
+            return true;
+        }
+
+        // 格式化春甲與夏甲文字（加上標籤與樣式）
+        function formatTournamentCell(text, type) {
+            const badgeClass = type === "spring" ? "badge-spring" : "badge-summer";
+            const label = type === "spring" ? "春" : "夏";
+
+            // 若包含「第XX屆 」則拆出屆數與校名
+            const match = text.match(/^(第\d+屆)\s+(.+)$/);
+            if (match) {
+                const edition = match[1];
+                const schoolInfo = match[2];
+                return `<span class="${badgeClass}">${label} ${edition}</span><span class="school-win">${schoolInfo}</span>`;
+            }
+            return `<span class="pref-small">${text}</span>`;
+        }
+
+        // 渲染表格函式
+        function renderChampionsTable() {
+            const keyword = searchKeyword.trim().toLowerCase();
+
+            const filteredData = koshienHistoryData.filter(row => {
+                const [year, spring, summer, note] = row;
+                const isEraMatch = matchEra(year, currentEra);
+                const isKeywordMatch = !keyword ||
+                    String(year).includes(keyword) ||
+                    spring.toLowerCase().includes(keyword) ||
+                    summer.toLowerCase().includes(keyword) ||
+                    note.toLowerCase().includes(keyword);
+                return isEraMatch && isKeywordMatch;
+            });
+
+            tbody.innerHTML = "";
+
+            if (filteredData.length === 0) {
+                noResult.style.display = "block";
+                recordCount.textContent = "目前顯示：0 筆符合紀錄";
+                return;
+            }
+
+            noResult.style.display = "none";
+            recordCount.textContent = `目前顯示：${filteredData.length} 個年度紀錄（共 112 年資料庫）`;
+
+            filteredData.forEach(row => {
+                const [year, spring, summer, note] = row;
+                const tr = document.createElement("tr");
+
+                // 標註春夏連霸高亮徽章
+                let formattedNote = note;
+                if (note.includes("【春夏連霸】")) {
+                    formattedNote = note.replace("【春夏連霸】", '<span class="tag-double">春夏連霸</span>');
+                }
+
+                tr.innerHTML = `
+                    <td class="year-cell">${year}年</td>
+                    <td>${formatTournamentCell(spring, "spring")}</td>
+                    <td>${formatTournamentCell(summer, "summer")}</td>
+                    <td class="pref-small">${formattedNote}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // 綁定時代按鈕點擊事件
+        eraButtons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                eraButtons.forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentEra = btn.getAttribute("data-era");
+                renderChampionsTable();
+            });
+        });
+
+        // 綁定搜尋框輸入事件
+        searchInput.addEventListener("input", (e) => {
+            searchKeyword = e.target.value;
+            renderChampionsTable();
+        });
+
+        // 網頁載入完成時初始化表格
+        document.addEventListener("DOMContentLoaded", renderChampionsTable);
+    </script>
+</body>
+</html>
